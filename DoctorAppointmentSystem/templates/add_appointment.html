@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Book Consultation - Doctor Appointment Booking and Management System{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+            <span style="font-size: 2.2em;">📝</span>
+            <div>
+                <h1 style="margin: 0; color: #1e293b; font-size: 1.6em;">Book Clinical Consultation</h1>
+                <p class="subtitle" style="margin: 0; color: #64748b; font-size: 0.9em;">Schedule a patient with an attending specialist</p>
+            </div>
+        </div>
+        
+        <form method="POST" class="form" style="margin-top: 20px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="appointment_id">Appointment ID <span style="font-weight: normal; color: #64748b;">(Auto-assigned)</span></label>
+                    <input type="number" id="appointment_id" name="appointment_id" value="{{ suggested_id or '' }}" placeholder="Auto-generated ID" style="background: #f8fafc;">
+                </div>
+                <div class="form-group">
+                    <label for="appointment_date">Consultation Date</label>
+                    <input type="date" id="appointment_date" name="appointment_date" value="{{ today_date or '' }}" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="appointment_time">Consultation Time</label>
+                    <input type="text" id="appointment_time" name="appointment_time" placeholder="e.g., 10:30 AM or 14:00" value="10:00 AM" required>
+                </div>
+                <div class="form-group">
+                    <label for="patient_id">Select Patient</label>
+                    <select id="patient_id" name="patient_id" required>
+                        <option value="">-- Choose registered patient --</option>
+                        {% for patient in patients %}
+                            <option value="{{ patient.patient_id }}" {% if selected_patient_id == patient.patient_id %}selected{% endif %}>
+                                {{ patient.patient_name }} (ID: #{{ patient.patient_id }}, {{ patient.gender or 'Patient' }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="doctor_id">Select Attending Specialist</label>
+                <select id="doctor_id" name="doctor_id" required>
+                    <option value="">-- Choose medical specialist --</option>
+                    {% for doctor in doctors %}
+                        <option value="{{ doctor.doctor_id }}" {% if selected_doctor_id == doctor.doctor_id %}selected{% endif %}>
+                            {{ doctor.doctor_name }} &bull; {{ doctor.specialization }} ({{ doctor.available_day or 'Daily' }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="background: #f0fdf4; border-left: 4px solid #10b981; padding: 12px; border-radius: 6px; font-size: 0.88em; color: #166534; margin-top: 5px;">
+                💡 <strong>Indoor Wayfinding Included:</strong> Upon booking, the patient and reception staff receive turn-by-turn hallway corridor directions to the doctor's clinic and pharmacy.
+            </div>
+            
+            <div class="form-actions" style="margin-top: 20px;">
+                <button type="submit" class="btn btn-primary" style="padding: 12px; font-weight: 700; font-size: 1em;">Confirm &amp; Book Appointment</button>
+                <a href="{{ url_for('appointments_list') }}" class="btn btn-secondary" style="padding: 12px; text-align: center;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-container {
+    display: flex;
+    justify-content: center;
+    padding: 30px 15px;
+}
+
+.form-card {
+    background: white;
+    padding: 35px 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+    width: 100%;
+    max-width: 650px;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 6px;
+    font-weight: 600;
+    font-size: 0.9em;
+    color: #334155;
+}
+
+.form-group input,
+.form-group select {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95em;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #4338ca;
+    box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.12);
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.form-actions .btn {
+    flex: 1;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    .form-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
